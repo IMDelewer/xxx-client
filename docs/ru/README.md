@@ -36,7 +36,7 @@ DDNet, с проверкой SHA256. Первый запуск и игра до�
 ## Скачать
 
 Готовые сборки публикуются в [GitHub Releases](https://github.com/IMDelewer/xxx-client/releases)
-через workflow **Release**. Он собирает Windows, macOS и Linux и добавляет
+через workflow **Release**. Он собирает Windows, macOS, Linux и Android и добавляет
 архивы с `SHA256SUMS` после успешной сборки и проверок всех платформ.
 
 Для выпуска нажмите **Actions → Release → Run workflow** или отправьте тег,
@@ -48,11 +48,11 @@ DDNet, с проверкой SHA256. Первый запуск и игра до�
 | Windows x64 | `.zip` | Распаковать и запустить `xxx.exe` |
 | macOS | `.dmg` | macOS 12 и новее; перенести `xxx.app` в Applications |
 | Linux | `.tar.xz` | Сборка под библиотеки Ubuntu 24.04; распаковать и запустить `./xxx` |
+| Android arm64 | `.apk` | Android 7.0 и новее; установите подписанный APK из релиза |
 
-Android, iOS, web и прочие версии не тестировались; готовых сборок для них нет.
-Этот репозиторий ориентирован на Windows, macOS и Linux.
+Сборок для iOS и браузера нет.
 
-Сборки Windows, macOS и Linux проверяются в CI. Работа интерфейса проверена
+Сборки Windows, macOS, Linux и Android проверяются в CI. Работа интерфейса проверена
 на macOS. Подпись macOS — ad-hoc, нотариализация Apple не настроена.
 Обновление через сервер DDNet в этом форке отключено.
 

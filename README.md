@@ -36,7 +36,7 @@ version of the official DDNet repository and verified before installation.
 ## Download
 
 Packages are published to [GitHub Releases](https://github.com/IMDelewer/xxx-client/releases)
-by the **Release** workflow. It builds Windows, macOS and Linux, then attaches
+by the **Release** workflow. It builds Windows, macOS, Linux and Android, then attaches
 the packages and `SHA256SUMS` after all builds and checks pass. Release notes
 contain only the matching version entry from [CHANGELOG.md](CHANGELOG.md).
 
@@ -49,11 +49,11 @@ To publish, run **Actions → Release → Run workflow**, or push a tag matching
 | Windows x64 | `.zip` | Extract and run `xxx.exe` |
 | macOS | `.dmg` | macOS 12 or later; drag `xxx.app` to Applications |
 | Linux | `.tar.xz` | Built for Ubuntu 24.04 system libraries; extract and run `./xxx` |
+| Android arm64 | `.apk` | Android 7.0 or later; install the signed release APK |
 
-Android, iOS, web and other non-desktop versions have not been tested; no
-packages are provided for them. This repository targets Windows, macOS and Linux.
+iOS and web packages are not provided.
 
-Windows, macOS and Linux builds are checked by CI. Desktop interaction was
+Windows, macOS, Linux and Android builds are checked by CI. Desktop interaction was
 tested on macOS. macOS packages use an ad-hoc signature;
 Apple notarization is not configured. DDNet's updater is disabled for this fork.
 
