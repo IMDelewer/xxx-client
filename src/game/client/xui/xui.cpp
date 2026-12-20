@@ -872,7 +872,7 @@ void CXui::DrawRect(const SRect &R, IGraphics::SUiRect Style)
 	Style.m_Border.a *= m_CurAlpha;
 	if(Style.m_Border2.a >= 0.0f)
 		Style.m_Border2.a *= m_CurAlpha;
-	Style.m_Shadow.a *= m_CurAlpha;
+	Style.m_Shadow.a = g_Config.m_XxUiReducedEffects ? 0.0f : Style.m_Shadow.a * m_CurAlpha;
 	Style.m_Glass *= m_CurAlpha;
 
 	SRect Bounds = {Style.m_X, Style.m_Y, Style.m_W, Style.m_H};

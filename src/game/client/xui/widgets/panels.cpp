@@ -31,7 +31,8 @@ IGraphics::SUiRect CXui::GlassRect(float Radius, float PanelAlpha)
 {
 	IGraphics::SUiRect R{};
 	R.m_Radii = vec4(Radius, Radius, Radius, Radius);
-	if(!g_Config.m_XxUiGlass)
+	const bool Glass = g_Config.m_XxUiGlass && !g_Config.m_XxUiReducedEffects;
+	if(!Glass)
 		PanelAlpha = 1.0f;
 	if(PanelAlpha < 0.0f)
 	{
@@ -51,7 +52,7 @@ IGraphics::SUiRect CXui::GlassRect(float Radius, float PanelAlpha)
 	R.m_Shadow = XuiTheme::Glass::SHADOW;
 	R.m_ShadowOffset = vec2(0.0f, XuiTheme::Glass::SHADOW_Y);
 	R.m_ShadowBlur = XuiTheme::Glass::SHADOW_BLUR;
-	R.m_Glass = g_Config.m_XxUiGlass ? 1.0f : 0.0f;
+	R.m_Glass = Glass ? 1.0f : 0.0f;
 	R.m_Saturation = XuiTheme::Glass::SATURATION;
 	R.m_Refraction = 0.35f;
 	return R;

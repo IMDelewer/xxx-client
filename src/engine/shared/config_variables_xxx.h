@@ -25,6 +25,7 @@ MACRO_CONFIG_INT(XxUiSettingDescriptions, xx_ui_setting_descriptions, 1, 0, 1, C
 MACRO_CONFIG_STR(XxCustomCommunitiesUrl, xx_custom_communities_url, 256, "https://raw.githubusercontent.com/TaterClient/ddnet-custom-communities/refs/heads/main/custom-communities-ddnet-info.json", CFGFLAG_CLIENT | CFGFLAG_SAVE, "URL to fetch custom communities from (https), empty to disable")
 MACRO_CONFIG_INT(XxUiScale, xx_ui_scale, 100, 50, 200, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Scale of the XUI interface in percent")
 MACRO_CONFIG_INT(XxUiTheme, xx_ui_theme, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "XUI theme: 0=dark, 1=light")
+MACRO_CONFIG_INT(XxUiReducedEffects, xx_ui_reduced_effects, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Disable XUI liquid glass, backdrop blur and shadows")
 MACRO_CONFIG_INT(XxUiGlass, xx_ui_glass, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Liquid glass interface panels")
 MACRO_CONFIG_INT(XxUiTransparency, xx_ui_transparency, 26, 0, 90, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Transparency of interface panels in percent")
 MACRO_CONFIG_INT(XxUiBlur, xx_ui_blur, 100, 0, 200, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Backdrop blur strength in percent")

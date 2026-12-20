@@ -294,7 +294,8 @@ namespace SettingsUi
 				Title.m_Font = EFont::BOLD;
 				U.Text("XUI", Title);
 				U.Text("xxx client", Label);
-				U.Switch(Localize("Liquid glass"), &g_Config.m_XxUiGlass);
+				if(!g_Config.m_XxUiReducedEffects)
+					U.Switch(Localize("Liquid glass"), &g_Config.m_XxUiGlass);
 				if(U.Button(Localize("HUD editor"), {.m_Variant = EVariant::ACCENT, .m_pIcon = Ph::LAYOUT, .m_pKey = "preview.hud"}).m_Clicked)
 					U.m_HudEditor = true; }, XuiTheme::Radius::XL);
 		}
@@ -317,9 +318,11 @@ namespace SettingsUi
 		S.m_Preview = []() { AppearancePreview(); };
 		S.Custom("Accent", []() { AccentRow(); });
 		S.Segment("Theme", &g_Config.m_XxUiTheme, {"Dark", "Light"});
-		S.Toggle("Liquid glass", &g_Config.m_XxUiGlass);
-		S.Slider("Panel transparency", &g_Config.m_XxUiTransparency, 0, 90, "%").Show([]() { return g_Config.m_XxUiGlass != 0; });
-		S.Slider("Backdrop blur", &g_Config.m_XxUiBlur, 0, 200, "%").Show([]() { return g_Config.m_XxUiGlass != 0; });
+		S.Toggle("Reduced effects", &g_Config.m_XxUiReducedEffects).Desc("Disable liquid glass, backdrop blur and shadows. Your glass settings are kept.");
+		S.Toggle("Liquid glass", &g_Config.m_XxUiGlass).Show([]() { return !g_Config.m_XxUiReducedEffects; });
+		const auto ShowGlassSliders = []() { return !g_Config.m_XxUiReducedEffects && g_Config.m_XxUiGlass; };
+		S.Slider("Panel transparency", &g_Config.m_XxUiTransparency, 0, 90, "%").Show(ShowGlassSliders);
+		S.Slider("Backdrop blur", &g_Config.m_XxUiBlur, 0, 200, "%").Show(ShowGlassSliders);
 		S.Action("Menu background", "Choose PNG…", []() {
 			const SImageFileSelection Selection = SelectBackgroundImage();
 			if(!Selection.m_Error.empty())

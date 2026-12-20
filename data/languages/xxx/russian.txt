@@ -2600,6 +2600,12 @@ Light
 Liquid glass
 == Жидкое стекло
 
+Reduced effects
+== Меньше эффектов
+
+Disable liquid glass, backdrop blur and shadows. Your glass settings are kept.
+== Отключает жидкое стекло, размытие фона и тени. Настройки стекла сохраняются.
+
 Panel transparency
 == Прозрачность панелей
 
