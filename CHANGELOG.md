@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Show matching player names and the current Tab suggestion while typing in chat.
+- Add an optional Reduced effects setting for solid XUI panels without backdrop blur or shadows.
+- Keep clip selection aligned with the visible list after searching or refreshing.
+
 ## 0.2.2
 
 - Add an Android build (arm64).
