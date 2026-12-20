@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.3
+## 0.2.4
 
 - Show matching player names and the current Tab suggestion while typing in chat.
 - Add an optional Reduced effects setting for solid XUI panels without backdrop blur or shadows.
