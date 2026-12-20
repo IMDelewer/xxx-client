@@ -54,13 +54,25 @@ void CXui::RenderDemos(CMenus &M)
 	if(str_comp(s_aSearch, M.m_DemoSearchInput.GetString()) != 0 && FocusId() == 0)
 		str_copy(s_aSearch, M.m_DemoSearchInput.GetString());
 
-	auto Activate = [&](int Index) {
-		if(Index < 0 || Index >= (int)M.m_vpFilteredDemos.size())
-			return;
+	auto ValidIndex = [&](int Index) {
+		return Index >= 0 && Index < (int)M.m_vpFilteredDemos.size();
+	};
+	auto CloseContext = []() {
+		s_CtxOpen = false;
+		s_CtxIndex = -1;
+	};
+	auto Select = [&](int Index) {
 		M.m_DemolistSelectedIndex = Index;
+		str_copy(M.m_aCurrentDemoSelectionName, M.m_vpFilteredDemos[Index]->m_aName);
+	};
+	auto Activate = [&](int Index) {
+		if(!ValidIndex(Index))
+			return;
+		Select(Index);
 		const CMenus::CDemoItem *pItem = M.m_vpFilteredDemos[Index];
 		if(pItem->m_IsDir)
 		{
+			CloseContext();
 			M.m_DemoSearchInput.Clear();
 			s_aSearch[0] = '\0';
 			const bool Parent = str_comp(pItem->m_aFilename, "..") == 0;
@@ -98,14 +110,15 @@ void CXui::RenderDemos(CMenus &M)
 	};
 
 	auto Delete = [&](int Index) {
-		M.m_DemolistSelectedIndex = Index;
+		if(!ValidIndex(Index))
+			return;
+		Select(Index);
 		const CMenus::CDemoItem *pItem = M.m_vpFilteredDemos[Index];
 		char aBuf[128 + IO_MAX_PATH_LENGTH];
 		str_format(aBuf, sizeof(aBuf), pItem->m_IsDir ? Localize("Are you sure that you want to delete the folder '%s'?") : Localize("Are you sure that you want to delete the demo '%s'?"), pItem->m_aFilename);
 		M.PopupConfirm(pItem->m_IsDir ? Localize("Delete folder") : Localize("Delete demo"), aBuf, Localize("Yes"), Localize("No"), pItem->m_IsDir ? &CMenus::PopupConfirmDeleteFolder : &CMenus::PopupConfirmDeleteDemo);
 	};
 
-	const int Num = (int)M.m_vpFilteredDemos.size();
 	int Activated = -1;
 
 	SBox PageBox;
@@ -123,7 +136,7 @@ void CXui::RenderDemos(CMenus &M)
 			{
 				if(IconButton(Ph::ARROW_LEFT, {.m_Variant = EVariant::GLASS, .m_pKey = "dm.up"}).m_Clicked)
 				{
-					for(int i = 0; i < Num; i++)
+					for(int i = 0; i < (int)M.m_vpFilteredDemos.size(); i++)
 						if(str_comp(M.m_vpFilteredDemos[i]->m_aFilename, "..") == 0)
 							Activated = i;
 				}
@@ -144,19 +157,22 @@ void CXui::RenderDemos(CMenus &M)
 			Text(M.m_aCurrentDemoFolder[0] != '\0' ? M.m_aCurrentDemoFolder : Localize("Demos, replays and auto recordings"), Sub, SubBox);
 			if(SearchField("dm.search", s_aSearch, sizeof(s_aSearch), Localize("Search"), Px(260.0f)).m_Changed)
 			{
+				CloseContext();
+				Activated = -1;
 				M.m_DemoSearchInput.Set(s_aSearch);
-				M.RefreshFilteredDemos();
 				M.DemolistOnUpdate(false);
 			}
 			if(IconButton(Ph::ARROW_CLOCKWISE, {.m_Variant = EVariant::GLASS, .m_pKey = "dm.refresh"}).m_Clicked)
 			{
+				CloseContext();
+				Activated = -1;
 				M.DemolistPopulate();
 				M.DemolistOnUpdate(false);
 			}
 			if(IconButton(Ph::FOLDER, {.m_Variant = EVariant::GLASS, .m_pKey = "dm.open"}).m_Clicked)
 			{
 				char aPath[IO_MAX_PATH_LENGTH];
-				Storage()->GetCompletePath(M.m_DemolistSelectedIndex >= 0 ? M.m_vpFilteredDemos[M.m_DemolistSelectedIndex]->m_StorageType : IStorage::TYPE_SAVE, M.m_aCurrentDemoFolder[0] != '\0' ? M.m_aCurrentDemoFolder : "demos", aPath, sizeof(aPath));
+				Storage()->GetCompletePath(ValidIndex(M.m_DemolistSelectedIndex) ? M.m_vpFilteredDemos[M.m_DemolistSelectedIndex]->m_StorageType : IStorage::TYPE_SAVE, M.m_aCurrentDemoFolder[0] != '\0' ? M.m_aCurrentDemoFolder : "demos", aPath, sizeof(aPath));
 				Client()->ViewFile(aPath);
 			}
 		});
@@ -167,6 +183,7 @@ void CXui::RenderDemos(CMenus &M)
 		ScrollBox.m_Gap = 16.0f;
 		ScrollBox.m_Padding = SEdges(0.0f, 0.0f, 8.0f, 0.0f);
 		Scroll(ScrollBox, [&]() {
+			const int Num = (int)M.m_vpFilteredDemos.size();
 			if(Num == 0)
 			{
 				SBox Empty;
@@ -204,8 +221,8 @@ void CXui::RenderDemos(CMenus &M)
 						CMenus::CDemoItem *pItem = M.m_vpFilteredDemos[i];
 						const bool Parent = str_comp(pItem->m_aFilename, "..") == 0;
 						const bool Selected = i == M.m_DemolistSelectedIndex;
-						char aKey[16];
-						str_format(aKey, sizeof(aKey), "dm%d", i);
+						char aKey[2 * IO_MAX_PATH_LENGTH + 24];
+						str_format(aKey, sizeof(aKey), "dm:%d:%s/%s", pItem->m_StorageType, M.m_aCurrentDemoFolder, pItem->m_aFilename);
 						const uint32_t Id = MakeId(aKey);
 						const SResult R = Interact(Id);
 						SState &St = State(Id);
@@ -217,13 +234,13 @@ void CXui::RenderDemos(CMenus &M)
 								Activated = i;
 							St.m_Flag = true;
 							St.m_aScratch[0] = m_Time;
-							M.m_DemolistSelectedIndex = i;
+							Select(i);
 							if(!pItem->m_IsDir && !pItem->m_InfosLoaded)
 								M.FetchHeader(*pItem);
 						}
 						if(R.m_RightClicked && !Parent)
 						{
-							M.m_DemolistSelectedIndex = i;
+							Select(i);
 							s_CtxIndex = i;
 							s_CtxOpen = true;
 							s_CtxAt = Mouse();
@@ -350,7 +367,7 @@ void CXui::RenderDemos(CMenus &M)
 		});
 	});
 
-	if(s_CtxIndex >= 0 && s_CtxIndex < Num)
+	if(ValidIndex(s_CtxIndex))
 	{
 		const CMenus::CDemoItem *pItem = M.m_vpFilteredDemos[s_CtxIndex];
 		const SMenuItem aItems[] = {
@@ -364,10 +381,12 @@ void CXui::RenderDemos(CMenus &M)
 		else if(Chosen == 1)
 			Delete(s_CtxIndex);
 		if(!s_CtxOpen)
-			s_CtxIndex = -1;
+			CloseContext();
 	}
+	else
+		CloseContext();
 
-	if(M.m_Popup == CMenus::POPUP_NONE && FocusId() == 0 && M.m_DemolistSelectedIndex >= 0)
+	if(M.m_Popup == CMenus::POPUP_NONE && FocusId() == 0 && ValidIndex(M.m_DemolistSelectedIndex))
 	{
 		if(KeyPressed(KEY_RETURN) || KeyPressed(KEY_KP_ENTER))
 			Activated = M.m_DemolistSelectedIndex;
