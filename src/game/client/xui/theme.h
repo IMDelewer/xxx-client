@@ -6,6 +6,19 @@
 // Every xxx UI value lives here, in mockup px at 1440x900. Screens never hard-code colours or sizes.
 namespace XuiTheme
 {
+	namespace ChatSuggestions
+	{
+		constexpr int MAX_ROWS = 4;
+		constexpr float ROW_HEIGHT = 22.0f;
+		constexpr float GAP = 2.0f;
+		constexpr float PADDING = 6.0f;
+		constexpr float RADIUS = 7.0f;
+		constexpr float LABEL_SIZE = 12.0f;
+		constexpr float CAPTION_SIZE = 10.0f;
+		constexpr float CHECK_SIZE = 12.0f;
+		constexpr float SELECTED_ALPHA = 0.22f;
+	}
+
 	namespace Editor
 	{
 		constexpr float REFERENCE_HEIGHT = 750.0f;

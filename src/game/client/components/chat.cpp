@@ -136,6 +136,7 @@ void CChat::Reset()
 	m_CompletionUsed = false;
 	m_CompletionChosen = -1;
 	m_aCompletionBuffer[0] = 0;
+	m_PlayerCompletionListLength = 0;
 	m_PlaceholderOffset = 0;
 	m_PlaceholderLength = 0;
 	m_pHistoryEntry = nullptr;
@@ -317,6 +318,7 @@ bool CChat::OnInput(const IInput::CEvent &Event)
 		// fill the completion buffer
 		if(!m_CompletionUsed)
 		{
+			m_PlayerCompletionListLength = 0;
 			const char *pCursor = m_Input.GetString() + m_Input.GetCursorOffset();
 			for(size_t Count = 0; Count < m_Input.GetCursorOffset() && *(pCursor - 1) != ' '; --pCursor, ++Count)
 				;
@@ -332,7 +334,6 @@ bool CChat::OnInput(const IInput::CEvent &Event)
 		{
 			// Create the completion list of player names through which the player can iterate
 			const char *PlayerName, *FoundInput;
-			m_PlayerCompletionListLength = 0;
 			for(auto &PlayerInfo : GameClient()->m_Snap.m_apInfoByName)
 			{
 				if(PlayerInfo)
@@ -497,8 +498,8 @@ bool CChat::OnInput(const IInput::CEvent &Event)
 	}
 	else
 	{
-		// reset name completion process
-		if(Event.m_Flags & IInput::FLAG_PRESS && Event.m_Key != KEY_TAB && Event.m_Key != KEY_LSHIFT && Event.m_Key != KEY_RSHIFT)
+		// Text input (including IME commits) can change the completed word without a key press.
+		if((Event.m_Flags & IInput::FLAG_TEXT) || (Event.m_Flags & IInput::FLAG_PRESS && Event.m_Key != KEY_TAB && Event.m_Key != KEY_LSHIFT && Event.m_Key != KEY_RSHIFT))
 		{
 			m_CompletionChosen = -1;
 			m_CompletionUsed = false;
@@ -572,6 +573,8 @@ void CChat::DisableMode()
 	if(m_Mode != MODE_NONE)
 	{
 		m_Mode = MODE_NONE;
+		m_CompletionChosen = -1;
+		m_CompletionUsed = false;
 		m_Input.Deactivate();
 	}
 }

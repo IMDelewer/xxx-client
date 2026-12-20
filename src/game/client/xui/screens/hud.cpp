@@ -1030,6 +1030,26 @@ void CXui::RenderChatModule(bool Preview, bool Edit)
 {
 	CChat &Chat = GameClient()->m_Chat;
 	const bool Typing = !Preview && Chat.m_Mode != CChat::MODE_NONE;
+	std::array<const char *, MAX_CLIENTS> aSuggestions{};
+	int NumSuggestions = 0;
+	int SelectedSuggestion = -1;
+	if(Typing && !Edit && !ContextOpen() && !ProfileOpen() && Client()->State() == IClient::STATE_ONLINE &&
+		Chat.m_CompletionUsed && !Chat.m_IsInputCensored && Chat.m_aCompletionBuffer[0] != '/' && Chat.m_Input.GetString()[0] != '/')
+	{
+		for(int i = 0; i < Chat.m_PlayerCompletionListLength; ++i)
+		{
+			const int ClientId = Chat.m_aPlayerCompletionList[i].m_ClientId;
+			if(ClientId < 0 || ClientId >= MAX_CLIENTS)
+				continue;
+			const auto &Data = GameClient()->m_aClients[ClientId];
+			if(!Data.m_Active || !GameClient()->m_Snap.m_apPlayerInfos[ClientId] || !Data.m_aName[0])
+				continue;
+			if(i == Chat.m_CompletionChosen)
+				SelectedSuggestion = NumSuggestions;
+			aSuggestions[NumSuggestions++] = Data.m_aName;
+		}
+	}
+	const int VisibleSuggestions = SelectedSuggestion >= 0 ? std::min(NumSuggestions, XuiTheme::ChatSuggestions::MAX_ROWS) : 0;
 	const int64_t Now = time();
 	const ColorRGBA Acc = m_Accent;
 	struct SMsg
@@ -1055,7 +1075,7 @@ void CXui::RenderChatModule(bool Preview, bool Edit)
 	}
 	else
 	{
-		const int MaxLines = Typing ? 14 : 8;
+		const int MaxLines = Typing ? 14 - VisibleSuggestions : 8;
 		for(int i = 0; i < CChat::MAX_LINES && (int)vMsgs.size() < MaxLines; i++)
 		{
 			const CChat::CLine &Line = Chat.m_aLines[((Chat.m_CurrentLine - i) + CChat::MAX_LINES) % CChat::MAX_LINES];
@@ -1178,6 +1198,55 @@ void CXui::RenderChatModule(bool Preview, bool Edit)
 			SetTransform(RowNode, 1.0f, Msg.m_Alpha);
 			if(Msg.m_Highlight)
 				Paint(RowNode, [Acc](CXui &U, const SRect &Rc) { U.DrawRect(Rc, SolidRect(WithAlpha(Acc, 0.22f), 12.0f)); });
+		}
+		if(VisibleSuggestions > 0)
+		{
+			using namespace XuiTheme::ChatSuggestions;
+			const int First = std::clamp(SelectedSuggestion - 1, 0, NumSuggestions - VisibleSuggestions);
+			SBox Suggestions;
+			Suggestions.m_W = Grow();
+			Suggestions.m_Padding = SEdges(PADDING);
+			Suggestions.m_Gap = GAP;
+			const int SuggestionsNode = Column(Suggestions, [&]() {
+				SBox Header;
+				Header.m_W = Grow();
+				Header.m_Main = EAlign::BETWEEN;
+				Row(Header, [&]() {
+					STextStyle Caption;
+					Caption.m_Size = CAPTION_SIZE;
+					Caption.m_Color = XuiTheme::Color::TEXT2;
+					Text(Localize("Players"), Caption);
+					if(NumSuggestions > 1)
+						Text("Tab / Shift+Tab", Caption);
+				});
+				for(int i = First; i < First + VisibleSuggestions; ++i)
+				{
+					const bool Selected = i == SelectedSuggestion;
+					SBox Player;
+					Player.m_W = Grow();
+					Player.m_H = Px(ROW_HEIGHT);
+					Player.m_Gap = GAP;
+					Player.m_Padding = SEdges(0.0f, PADDING);
+					Player.m_Cross = EAlign::CENTER;
+					Player.m_Clip = true;
+					const int PlayerNode = Row(Player, [&]() {
+						STextStyle Name;
+						Name.m_Size = LABEL_SIZE;
+						Name.m_Font = Selected ? EFont::SEMIBOLD : EFont::REGULAR;
+						Name.m_Color = Selected ? XuiTheme::Color::TEXT : XuiTheme::Color::TEXT2;
+						SBox Label;
+						Label.m_W = Grow();
+						Label.m_Shrink = true;
+						Label.m_Clip = true;
+						Text(aSuggestions[i], Name, Label);
+						if(Selected)
+							Icon(Ph::CHECK, CHECK_SIZE, Acc);
+					});
+					if(Selected)
+						Paint(PlayerNode, [Acc](CXui &U, const SRect &Rc) { U.DrawRect(Rc, SolidRect(WithAlpha(Acc, SELECTED_ALPHA), RADIUS)); });
+				}
+			});
+			Paint(SuggestionsNode, [](CXui &U, const SRect &Rc) { U.DrawRect(Rc, SolidRect(XuiTheme::Color::GHOST, RADIUS)); });
 		}
 		if(Typing || (Edit && Preview))
 		{
